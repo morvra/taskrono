@@ -11,6 +11,7 @@ export const modalCallbacks = {
     updateProjectDropdowns: null,
     updateSectionDropdowns: null,
     updateTaskStatus: null,
+    restoreRunningTaskState: null,
     getTasksForDate: null,
     isMobile: null,
 };
@@ -341,6 +342,9 @@ export function saveTaskEdit() {
     const task = tasks.find(t => t.id === state.editingTaskId);
     if (!task) { closeModal('task-edit-modal'); return; }
 
+    // このタスクがタイマーで実行中だったかを、編集を適用する前に控える
+    const wasActiveTask = state.activeTaskId === task.id;
+
     const name = document.getElementById('edit-task-name').value.trim();
     const time = parseInt(document.getElementById('edit-task-time').value, 10);
     const projectId = document.getElementById('edit-task-project').value || null;
@@ -417,6 +421,13 @@ export function saveTaskEdit() {
         task.originRepeatId = state.pendingOriginRepeatId;
         task.isManuallyAddedRepeat = true;
         state.pendingOriginRepeatId = null;
+    }
+
+    // 実行中だったタスクをモーダルで完了させた場合、タイマーが旧タスクを
+    // 掴んだままプレイヤーの進行度リングを上書きし続けないよう、
+    // タイマーを現在の状態に付け替える（旧タイマーの停止を含む）
+    if (wasActiveTask && task.endTime && modalCallbacks.restoreRunningTaskState) {
+        modalCallbacks.restoreRunningTaskState();
     }
 
     closeModal('task-edit-modal');

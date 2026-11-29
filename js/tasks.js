@@ -429,6 +429,14 @@ export function toggleTimer(id, forceStop = false) {
     task.updatedAt = new Date().toISOString();
 
     state.activeTimerId = setInterval(() => {
+        // 掴んでいるタスクが実行中でなくなっていたら（モーダルで
+        // 完了された等）自分で止まる。旧タスクの進行度をプレイヤーに
+        // 書き続けてしまうのを防ぐ
+        if (!task.startTime || task.endTime) {
+            stopActiveTimer();
+            return;
+        }
+
         const currentActualSeconds = calculateActualTime(task);
         const timeString = formatTime(currentActualSeconds);
 
@@ -560,6 +568,12 @@ export function toggleTimerForDate(id, dateKey) {
     }
 
     state.activeTimerId = setInterval(() => {
+        // 掴んでいるタスクが実行中でなくなっていたら自分で止まる
+        if (!task.startTime || task.endTime) {
+            stopActiveTimer();
+            return;
+        }
+
         const actualSeconds = calculateActualTime(task);
         const timeString = formatTime(actualSeconds);
 

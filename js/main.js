@@ -431,6 +431,7 @@ document.addEventListener('DOMContentLoaded', () => {
       modalCallbacks.updateProjectDropdowns = updateProjectDropdowns;
       modalCallbacks.updateSectionDropdowns = updateSectionDropdowns;
       modalCallbacks.updateTaskStatus = updateTaskStatus;
+      modalCallbacks.restoreRunningTaskState = restoreRunningTaskState;
       modalCallbacks.isMobile = isMobile;
 	  taskCallbacks.updateTaskPlayerProgress = updateTaskPlayerProgress;
 	  modalCallbacks.getTasksForDate = (dateKey) => {
@@ -826,6 +827,14 @@ document.addEventListener('DOMContentLoaded', () => {
 		if (runningTask) {
 			state.activeTaskId = runningTask.id;
 			state.activeTimerId = setInterval(() => {
+				// 掴んでいるタスクが実行中でなくなっていたら（モーダルで
+				// 完了された等）自分で止まる。旧タスクの進行度をプレイヤーに
+				// 書き続けてしまうのを防ぐ
+				if (getTaskStatus(runningTask) !== 'running') {
+					stopActiveTimer();
+					return;
+				}
+
 				// 時間テキストの更新
 				const currentActualSeconds = calculateActualTime(runningTask);
 				const timeString = formatTime(currentActualSeconds);
@@ -2535,6 +2544,12 @@ async function checkDayChange() {
 
       // タイマーをスタート
       state.activeTimerId = setInterval(() => {
+          // 掴んでいるタスクが実行中でなくなっていたら自分で止まる
+          if (getTaskStatus(task) !== 'running') {
+              stopActiveTimer();
+              return;
+          }
+
           const currentActualSeconds = calculateActualTime(task);
           const timeString = formatTime(currentActualSeconds);
           document.querySelectorAll(`[data-task-id="${task.id}"] .time-actual`).forEach(el => el.textContent = timeString);
