@@ -474,14 +474,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	    updateTitle();
       
       const initialTasks = getTasksForViewDate();
-      const firstUncompletedTask = initialTasks.find(t => getTaskStatus(t) !== 'completed');
-      if (firstUncompletedTask) {
-          state.focusedTaskId = firstUncompletedTask.id;
-      } else if (initialTasks.length > 0) {
-          state.focusedTaskId = initialTasks[initialTasks.length - 1].id;
-      } else {
-          state.focusedTaskId = null;
-      }
+      state.focusedTaskId = pickFocusTaskId(initialTasks);
       render({ scroll: true, instant: true });
       updateTimeDisplays();
 	    setInterval(updateTimeDisplays, 1000*30);
@@ -671,6 +664,18 @@ document.addEventListener('DOMContentLoaded', () => {
 		} else {
 			return 'pending';
 		}
+	}
+
+	// 読み込み・同期後などに選択（フォーカス）するタスクを決める。
+	// 進行中のタスクがあればそれを最優先し、なければ最初の未完了タスク、
+	// それもなければ最後のタスク、タスクがなければ null。
+	function pickFocusTaskId(tasks) {
+		if (!tasks || tasks.length === 0) return null;
+		const runningTask = tasks.find(t => getTaskStatus(t) === 'running');
+		if (runningTask) return runningTask.id;
+		const firstUncompletedTask = tasks.find(t => getTaskStatus(t) !== 'completed');
+		if (firstUncompletedTask) return firstUncompletedTask.id;
+		return tasks[tasks.length - 1].id;
 	}
 
 	function updateTaskStatus(task) {
@@ -944,14 +949,7 @@ async function checkDayChange() {
 			}
 
 			const tasksToday = state.dailyTasks[today] || [];
-			const firstUncompletedTask = tasksToday.find(t => getTaskStatus(t) !== 'completed');
-			if (firstUncompletedTask) {
-				state.focusedTaskId = firstUncompletedTask.id;
-			} else if (tasksToday.length > 0) {
-				state.focusedTaskId = tasksToday[tasksToday.length - 1].id;
-			} else {
-				state.focusedTaskId = null;
-			}
+			state.focusedTaskId = pickFocusTaskId(tasksToday);
 			saveAndRender();
 		}
 	}
@@ -1678,14 +1676,7 @@ async function checkDayChange() {
 				if (repeatBtn) repeatBtn.classList.toggle('active', tabName === 'repeat');
 				if (tabName === 'today') {
 					const tasks = getTasksForViewDate();
-					const firstUncompletedTask = tasks.find(t => getTaskStatus(t) !== 'completed');
-					if (firstUncompletedTask) {
-						state.focusedTaskId = firstUncompletedTask.id;
-					} else if (tasks.length > 0) {
-						state.focusedTaskId = tasks[tasks.length - 1].id;
-					} else {
-						state.focusedTaskId = null;
-					}
+					state.focusedTaskId = pickFocusTaskId(tasks);
 				} else if (tabName === 'repeat') {
 					const firstUnsectionedTask = state.repeatTasks.find(rt => !rt.sectionId || rt.sectionId === 'null');
 
@@ -2310,17 +2301,8 @@ async function checkDayChange() {
 				state.viewDate = getFormattedDate(new Date());
 				const tasksToday = getTasksForViewDate();
 
-				const firstUncompletedTask = tasksToday.find(t => getTaskStatus(t) !== 'completed');
-				if (firstUncompletedTask) {
-					// 未完了タスクがあれば、その最初のタスクを選択
-					state.focusedTaskId = firstUncompletedTask.id;
-				} else if (tasksToday.length > 0) {
-					// 未完了タスクがなく、タスクが1件以上あれば、リストの最後のタスクを選択
-					state.focusedTaskId = tasksToday[tasksToday.length - 1].id;
-				} else {
-					// タスクがなければ選択しない
-					state.focusedTaskId = null;
-				}
+				// 進行中タスクがあればそれを、なければ最初の未完了タスクを選択
+				state.focusedTaskId = pickFocusTaskId(tasksToday);
 
 				Object.values(state.dailyTasks).flat().forEach(task => updateTaskStatus(task));
 
@@ -2476,14 +2458,7 @@ async function checkDayChange() {
 		state.viewDate = getFormattedDate(currentDate);
 
 		const tasks = getTasksForViewDate();
-		const firstUncompletedTask = tasks.find(t => getTaskStatus(t) !== 'completed');
-		if (firstUncompletedTask) {
-			state.focusedTaskId = firstUncompletedTask.id;
-		} else if (tasks.length > 0) {
-			state.focusedTaskId = tasks[tasks.length - 1].id;
-		} else {
-			state.focusedTaskId = null;
-		}
+		state.focusedTaskId = pickFocusTaskId(tasks);
 		renderTodayTasks({ scroll: true });
 		// ヘッダー統計と見通しバーも新しい日付で更新する
 		calculateAllEstimates();

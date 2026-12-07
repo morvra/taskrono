@@ -1018,8 +1018,12 @@ loadStateFromDropbox: async function(showNotification = true) {
             }
 
             const tasksToday = this.callbacks.getTasksForViewDate();
+            // 進行中のタスクがあればそれを最優先で選択する
+            const runningTask = tasksToday.find(t => this.callbacks.getTaskStatus(t) === 'running');
             const firstUncompletedTask = tasksToday.find(t => this.callbacks.getTaskStatus(t) !== 'completed');
-            if (firstUncompletedTask) {
+            if (runningTask) {
+                state.focusedTaskId = runningTask.id;
+            } else if (firstUncompletedTask) {
                 state.focusedTaskId = firstUncompletedTask.id;
             } else if (tasksToday.length > 0) {
                 state.focusedTaskId = tasksToday[tasksToday.length - 1].id;
