@@ -432,7 +432,7 @@ div.repeat-task-row.focused { background-color: #fef9c3; }
         overflow: hidden;
         margin-top: 0;
         box-shadow: none;
-        border-bottom: 1px solid #e5e7eb;
+        border-bottom: 1px solid #d1d5db;
     }
     /* 当日タスク一覧は画面幅いっぱいに広げ、1枚のリストとして見せる */
     #sections-container {
