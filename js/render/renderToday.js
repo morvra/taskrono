@@ -83,7 +83,7 @@ export function renderTodayTasks(options = {}) {
             const isOverloaded = sectionDuration !== null && totalEstimated > sectionDuration;
 
             const sectionHeader = document.createElement('div');
-            sectionHeader.className = `text-xs font-bold text-white mt-2 px-2 py-1 ${isOverloaded ? 'bg-red-300' : 'bg-gray-500'} flex justify-between items-center`;
+            sectionHeader.className = `text-xs font-bold mt-2 px-2 py-1 ${isOverloaded ? 'bg-red-200 text-red-900' : 'bg-gray-300 text-gray-900'} flex justify-between items-center`;
             sectionHeader.innerHTML = `<span>${name} ${range}</span> ${remainingTimeHtml}`;
             wrapper.appendChild(sectionHeader);
 
