@@ -13,7 +13,7 @@ body { font-family: 'Noto Sans', 'Inter', sans-serif; background-color: #fafafa;
     }
     .sections-wrapper { padding-bottom: 88px; }
     main { max-width: 900px; margin: 0 auto; }
-    .task-row { height: 37px; }
+    .task-row { height: 40px; }
     #desktop-sidebar { display: none; }
 }
 
@@ -125,7 +125,7 @@ div.repeat-task-row.focused { background-color: #fef9c3; }
 .task-table th,
 .task-table td {
     max-width: 320px;
-    padding: 0.25rem 0.5rem;
+    padding: 0.35rem 0.5rem;
     vertical-align: middle;
 }
 
@@ -540,10 +540,6 @@ div.repeat-task-row.focused { background-color: #fef9c3; }
 .bottom-nav-btn svg { width: 28px; height: 28px; }
 .bottom-nav-btn .text-xs { display: none; }
 .bottom-nav-btn.active { color: #007aff; }
-
-@media (prefers-color-scheme: dark) {
-    .bottom-nav-btn { color: #eee; }
-}
 
 #bottom-fab-add-task {
     display: block;

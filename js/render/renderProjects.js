@@ -17,7 +17,7 @@ export function renderProjects() {
         if (projects.length === 0) return '<p class="text-gray-500 text-sm py-4">該当するプロジェクトはありません。</p>';
 
         const headers = `
-            <thead class="bg-gray-500 text-white">
+            <thead class="bg-gray-100 text-gray-600 border-b border-gray-200">
                 <tr>
                     <th class="py-1 px-2 text-sm w-8"></th>
                     <th class="py-1 px-2 text-sm w-10">色</th>

@@ -122,7 +122,7 @@ export function renderSections() {
 
     container.innerHTML = `<div class="overflow-x-auto shadow-md">
         <table class="min-w-full bg-white">
-            <thead class="bg-gray-500 text-white">
+            <thead class="bg-gray-100 text-gray-600 border-b border-gray-200">
                 <tr>
                     <th class="py-1 px-4 text-left text-sm">セクション名</th>
                     <th class="py-1 px-4 text-sm">操作</th>
