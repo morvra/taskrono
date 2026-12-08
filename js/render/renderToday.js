@@ -83,7 +83,7 @@ export function renderTodayTasks(options = {}) {
             const isOverloaded = sectionDuration !== null && totalEstimated > sectionDuration;
 
             const sectionHeader = document.createElement('div');
-            sectionHeader.className = `text-xs font-bold mt-2 px-2 py-1 ${isOverloaded ? 'bg-red-200 text-red-900' : 'bg-gray-300 text-gray-900'} flex justify-between items-center`;
+            sectionHeader.className = `text-xs font-bold px-3 py-1 ${isOverloaded ? 'bg-red-200 text-red-900' : 'bg-gray-300 text-gray-900'} flex justify-between items-center`;
             sectionHeader.innerHTML = `<span>${name} ${range}</span> ${remainingTimeHtml}`;
             wrapper.appendChild(sectionHeader);
 
@@ -478,7 +478,7 @@ export function renderTaskCards(wrapper, tasksToRender) {
         `;
 
         const swipeWrapper = document.createElement('div');
-        swipeWrapper.className = 'task-card-swipe-wrapper shadow';
+        swipeWrapper.className = 'task-card-swipe-wrapper';
         swipeWrapper.appendChild(swipeBackground);
         swipeWrapper.appendChild(card);
         wrapper.appendChild(swipeWrapper);

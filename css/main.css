@@ -320,6 +320,8 @@ div.repeat-task-row.focused { background-color: #fef9c3; }
         padding: 1rem !important;
         margin-top: 0.5rem !important;
         margin-bottom: 0.5rem !important;
+        margin-left: 0.75rem !important;
+        margin-right: 0.75rem !important;
         border-width: 2px !important;
     }
 }
@@ -428,8 +430,14 @@ div.repeat-task-row.focused { background-color: #fef9c3; }
     .task-card-swipe-wrapper {
         position: relative;
         overflow: hidden;
-        margin-top: 0.5rem;
-        box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+        margin-top: 0;
+        box-shadow: none;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    /* 当日タスク一覧は画面幅いっぱいに広げ、1枚のリストとして見せる */
+    #sections-container {
+        margin-left: -1rem;
+        margin-right: -1rem;
     }
     .task-card {
         margin-top: 0 !important;
