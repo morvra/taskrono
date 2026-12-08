@@ -1,5 +1,5 @@
 html, body { overscroll-behavior-y: contain; }
-body { font-family: 'Noto Sans', 'Inter', sans-serif; background-color: #fafafa; }
+body { font-family: 'Noto Sans', 'Inter', sans-serif; background-color: #f3f4f6; }
 
 /* ============================================================
    ヘッダー・レイアウト
@@ -127,6 +127,11 @@ div.repeat-task-row.focused { background-color: #fef9c3; }
     max-width: 320px;
     padding: 0.35rem 0.5rem;
     vertical-align: middle;
+}
+
+/* 表の罫線は1段濃くして、白に近い面同士でも区切りが分かるようにする */
+.task-table tr {
+    border-color: #d1d5db;
 }
 
 .task-table td.font-mono,

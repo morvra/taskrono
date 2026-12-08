@@ -128,7 +128,7 @@ export function renderRepeatTasks() {
     } else {
         container.innerHTML = `<div class="overflow-x-auto shadow-md">
             <table class="min-w-full bg-white">
-                <thead class="bg-gray-100 text-gray-600 border-b border-gray-200 text-xs">
+                <thead class="bg-gray-200 text-gray-700 border-b border-gray-300 text-xs">
                     <tr>
                         <th class="py-1 px-4 w-8"></th>
                         <th class="py-1 px-4 text-left">タスク名</th>
@@ -151,7 +151,7 @@ export function renderRepeatTasks() {
             const { name, range } = getSectionDisplayInfo(sectionId);
             const headerRow = document.createElement('tr');
             headerRow.dataset.sectionId = sectionId;
-            headerRow.innerHTML = `<td colspan="6" class="py-1 px-3 text-xs font-bold bg-gray-200 text-gray-800">${name} ${range}</td>`;
+            headerRow.innerHTML = `<td colspan="6" class="py-1 px-3 text-xs font-bold bg-gray-300 text-gray-900">${name} ${range}</td>`;
             list.appendChild(headerRow);
 
             renderRepeatTaskTable(list, sectionTasks);

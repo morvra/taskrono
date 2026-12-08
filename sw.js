@@ -1,4 +1,4 @@
-const CACHE_NAME = 'taskrono-v2.17';
+const CACHE_NAME = 'taskrono-v2.18';
 
 const STATIC_ASSETS = [
     './',

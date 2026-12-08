@@ -100,13 +100,13 @@ export function renderTodayTasks(options = {}) {
         container.appendChild(wrapper);
     } else {
         const wrapper = document.createElement('div');
-        wrapper.className = 'bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden';
+        wrapper.className = 'bg-white border border-gray-300 rounded-lg shadow-sm overflow-hidden';
         const tableContainer = document.createElement('div');
         tableContainer.className = 'overflow-x-auto';
         const table = document.createElement('table');
         table.className = 'min-w-full task-table';
         table.innerHTML = `
-            <thead class="bg-gray-100 text-gray-600 border-b border-gray-200">
+            <thead class="bg-gray-200 text-gray-700 border-b border-gray-300">
                 <tr>
                     <th class="text-center text-xs uppercase tracking-wider w-8"></th>
                     <th class="text-center text-xs uppercase tracking-wider w-8"></th>
@@ -142,7 +142,7 @@ export function renderTodayTasks(options = {}) {
             headerRow.className = 'bg-gray-100';
             headerRow.dataset.sectionId = sectionId;
             headerRow.innerHTML = `
-                <td colspan="8" class="py-1 px-4 text-xs font-bold ${isOverloaded ? 'bg-red-200 text-red-900' : 'bg-gray-200 text-gray-800'}">
+                <td colspan="8" class="py-1 px-4 text-xs font-bold ${isOverloaded ? 'bg-red-200 text-red-900' : 'bg-gray-300 text-gray-900'}">
                     <div class="justify-between items-center">
                         <span>${name} ${range}</span>
                         ${remainingTimeHtml}
@@ -185,7 +185,7 @@ export function renderTaskTable(tbody, tasksToRender, options = {}) {
         const index = allTasks.findIndex(t => t.id === task.id);
         const project = state.projects.find(p => p.id === task.projectId) || { name: '', color: '#cccccc' };
         const tr = document.createElement('tr');
-        tr.className = `border-b task-row ${task.status === 'completed' ? 'bg-gray-50 text-gray-500' : ''} ${task.status === 'running' ? 'bg-blue-100 relative' : ''} ${task.id === state.focusedTaskId ? 'focused' : ''}`;
+        tr.className = `border-b task-row ${task.status === 'completed' ? 'bg-gray-100 text-gray-500' : ''} ${task.status === 'running' ? 'bg-blue-100 relative' : ''} ${task.id === state.focusedTaskId ? 'focused' : ''}`;
         tr.dataset.taskId = task.id;
         tr.dataset.index = index;
         tr.dataset.sectionId = task.sectionId || 'null';
