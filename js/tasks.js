@@ -50,29 +50,42 @@ export function addTask(name = null, time = null, projectId = null, sectionId = 
         const targetSectionId = sectionId || 'null';
         const targetSectionOrderIndex = sectionOrder.indexOf(targetSectionId);
 
-        insertIndex = tasks.length;
+        // 対象セクション内の未着手タスクの先頭（＝次のタスク）の位置に入れる。
+        // 実行中タスクは飛ばすので、実行中があればその直下になる。
+        // 他のセクションの未着手タスクは考慮しない。
+        const firstPendingInSectionIndex = tasks.findIndex(t =>
+            (t.sectionId || 'null') === targetSectionId && t.status === 'pending'
+        );
 
-        let lastTaskInTargetSectionIndex = -1;
-        for (let i = tasks.length - 1; i >= 0; i--) {
-            if ((tasks[i].sectionId || 'null') === targetSectionId) {
-                lastTaskInTargetSectionIndex = i;
-                break;
-            }
-        }
-
-        if (lastTaskInTargetSectionIndex !== -1) {
-            insertIndex = lastTaskInTargetSectionIndex + 1;
+        if (firstPendingInSectionIndex !== -1) {
+            insertIndex = firstPendingInSectionIndex;
         } else {
-            let firstTaskInNextSectionIndex = -1;
-            for (let i = 0; i < tasks.length; i++) {
-                const taskSectionOrderIndex = sectionOrder.indexOf(tasks[i].sectionId || 'null');
-                if (taskSectionOrderIndex > targetSectionOrderIndex) {
-                    firstTaskInNextSectionIndex = i;
+            // 未着手タスクがなければセクション末尾
+            // （空セクションならセクション順序上の位置）に入れる
+            insertIndex = tasks.length;
+
+            let lastTaskInTargetSectionIndex = -1;
+            for (let i = tasks.length - 1; i >= 0; i--) {
+                if ((tasks[i].sectionId || 'null') === targetSectionId) {
+                    lastTaskInTargetSectionIndex = i;
                     break;
                 }
             }
-            if (firstTaskInNextSectionIndex !== -1) {
-                insertIndex = firstTaskInNextSectionIndex;
+
+            if (lastTaskInTargetSectionIndex !== -1) {
+                insertIndex = lastTaskInTargetSectionIndex + 1;
+            } else {
+                let firstTaskInNextSectionIndex = -1;
+                for (let i = 0; i < tasks.length; i++) {
+                    const taskSectionOrderIndex = sectionOrder.indexOf(tasks[i].sectionId || 'null');
+                    if (taskSectionOrderIndex > targetSectionOrderIndex) {
+                        firstTaskInNextSectionIndex = i;
+                        break;
+                    }
+                }
+                if (firstTaskInNextSectionIndex !== -1) {
+                    insertIndex = firstTaskInNextSectionIndex;
+                }
             }
         }
     }
