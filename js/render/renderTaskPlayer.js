@@ -66,10 +66,18 @@ function getEstimateLabel(task) {
     return `見積 ${formatTime(estimateMinutes * 60)}`;
 }
 
+// 秒を「時間:分」で表す（全完了時の実績合計用）
+function formatHoursMinutes(seconds) {
+    const totalMinutes = Math.floor(Math.max(0, Number(seconds) || 0) / 60);
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    return `${hours}:${minutes.toString().padStart(2, '0')}`;
+}
+
 function renderEmptyState(root, mode, summary = null) {
     const isComplete = mode === 'all-complete';
     const subText = isComplete && summary
-        ? `${summary.count}件 · 実績 ${formatTime(summary.actualSeconds)}`
+        ? `${summary.count}件 · 実績 ${formatHoursMinutes(summary.actualSeconds)}`
         : '';
     root.innerHTML = `
         <div class="task-player-empty ${isComplete ? 'is-complete' : 'is-empty'}">
