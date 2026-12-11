@@ -992,7 +992,7 @@ div.repeat-task-row.focused { background-color: #fef9c3; }
     }
 
     .task-player-empty.is-complete {
-        color: #2563eb;
+        color: #9ca3af;
         /* タスク名（.task-player-title）と同じ大きさ */
         font-size: 17px;
         font-weight: 600;

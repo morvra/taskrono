@@ -86,7 +86,7 @@ function renderEmptyState(root, mode, summary = null) {
                 ${ICONS.list}
             </span>`}
             <span class="task-player-empty-text">
-                ${isComplete ? 'All done 🎉' : '今日のタスクはありません'}
+                ${isComplete ? 'All done' : '今日のタスクはありません'}
                 ${subText ? `<span class="task-player-empty-sub">${escapeHtml(subText)}</span>` : ''}
             </span>
         </div>`;
