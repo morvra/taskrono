@@ -72,8 +72,11 @@ function getEstimateLabel(task) {
     return `見積 ${formatTime(estimateMinutes * 60)}`;
 }
 
-function renderEmptyState(root, mode) {
+function renderEmptyState(root, mode, summary = null) {
     const isComplete = mode === 'all-complete';
+    const subText = isComplete && summary
+        ? `${summary.count}件 · 実績 ${formatTime(summary.actualSeconds)}`
+        : '';
     root.innerHTML = `
         <div class="task-player-empty ${isComplete ? 'is-complete' : 'is-empty'}">
             <span class="task-player-empty-icon">
@@ -81,8 +84,19 @@ function renderEmptyState(root, mode) {
             </span>
             <span class="task-player-empty-text">
                 ${isComplete ? '今日のタスクはすべて完了' : '今日のタスクはありません'}
+                ${subText ? `<span class="task-player-empty-sub">${escapeHtml(subText)}</span>` : ''}
             </span>
         </div>`;
+}
+
+// 見積超過の表示文。超過していない場合は空文字
+function getOverrunLabel(actualSeconds, estimatedMinutes) {
+    const estimate = Math.max(0, Number(estimatedMinutes) || 0);
+    const overSeconds = Math.floor(actualSeconds - estimate * 60);
+    if (estimate <= 0 || overSeconds <= 0) return '';
+    return overSeconds < 60
+        ? `+${overSeconds}秒超過`
+        : `+${Math.floor(overSeconds / 60)}分超過`;
 }
 
 /**
@@ -98,10 +112,11 @@ export function renderTaskPlayer(target = null) {
     const task = target?.task || null;
 
     if (mode === 'all-complete') {
-        root.hidden = true;
+        renderEmptyState(root, 'all-complete', target?.summary || null);
         root.dataset.taskId = '';
         root.dataset.dateKey = '';
         root.dataset.state = 'all-complete';
+        root.hidden = false;
         return;
     }
 
@@ -124,13 +139,14 @@ export function renderTaskPlayer(target = null) {
     const titleHtml = getTaskTitleHtml(task);
     const startLabel = getStartTimeLabel(task, isRunning);
     const estimateLabel = getEstimateLabel(task);
+    const overrunLabel = isRunning ? getOverrunLabel(actualSeconds, estimateMinutes) : '';
 
     const mainButtonAction = isRunning ? 'complete' : 'start';
     const mainButtonLabel = isRunning ? 'タスクを完了' : 'タスクを開始';
     const mainButtonIcon = isRunning ? ICONS.complete : ICONS.play;
 
     root.innerHTML = `
-        <div class="task-player-progress"
+        <div class="task-player-progress ${overrunLabel ? 'is-overrun' : ''}"
              data-task-player-progress
              role="progressbar"
              aria-label="見積時間に対する進行度"
@@ -153,6 +169,7 @@ export function renderTaskPlayer(target = null) {
                 <span>${escapeHtml(startLabel)}</span>
                 <span aria-hidden="true">·</span>
                 <span>${escapeHtml(estimateLabel)}</span>
+                <span class="task-player-overrun" data-task-player-overrun ${overrunLabel ? '' : 'hidden'}>${escapeHtml(overrunLabel)}</span>
             </div>
         </div>
 
@@ -199,4 +216,12 @@ export function updateTaskPlayerProgress(actualSeconds, estimatedMinutes) {
 
     ring.style.setProperty('--task-progress', `${progress}%`);
     ring.setAttribute('aria-valuenow', String(Math.round(progress)));
+
+    const overrunLabel = getOverrunLabel(actual, estimate);
+    ring.classList.toggle('is-overrun', overrunLabel !== '');
+    const overrunEl = document.querySelector('#task-player [data-task-player-overrun]');
+    if (overrunEl) {
+        overrunEl.textContent = overrunLabel;
+        overrunEl.hidden = overrunLabel === '';
+    }
 }

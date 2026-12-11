@@ -636,13 +636,21 @@ div.repeat-task-row.focused { background-color: #fef9c3; }
     left: 0;
     height: 2px;
     background: linear-gradient(to right, #3b82f6, #60a5fa);
-    transition: width 1s linear;
+    transition: width 1s linear, background-color 0.3s;
     opacity: 0.8;
     z-index: 10;
     pointer-events: none;
 }
 .task-row .running-progress-bg {
     bottom: -1px;
+}
+
+/* 見積超過：バーとタイマーをアンバーにして、超過した瞬間が見えるようにする */
+.running-progress-bg.is-overrun {
+    background: linear-gradient(to right, #f59e0b, #fbbf24);
+}
+.running-timer.is-overrun {
+    color: #d97706;
 }
 
 /* ============================================================
@@ -984,6 +992,26 @@ div.repeat-task-row.focused { background-color: #fef9c3; }
 
     .task-player-empty.is-complete {
         color: #2563eb;
+    }
+
+    .task-player-progress.is-overrun {
+        background: conic-gradient(
+            #f59e0b var(--task-progress, 0%),
+            #e5e7eb 0
+        );
+    }
+
+    .task-player-overrun {
+        color: #d97706;
+        font-weight: 700;
+    }
+
+    .task-player-empty-sub {
+        display: block;
+        margin-top: 2px;
+        color: #6b7280;
+        font-size: 12px;
+        font-weight: 500;
     }
 
     /* プレイヤー追加分だけ、タスク一覧の下部余白を増やす */

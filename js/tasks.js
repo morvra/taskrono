@@ -465,7 +465,10 @@ export function toggleTimer(id, forceStop = false) {
         if (progressBar && task.estimatedTime > 0) {
             const percentage = Math.min(100, (currentActualSeconds / (task.estimatedTime * 60)) * 100);
             progressBar.style.width = `${percentage}%`;
+            progressBar.classList.toggle('is-overrun', currentActualSeconds > task.estimatedTime * 60);
         }
+        document.querySelectorAll(`[data-task-id="${task.id}"] .running-timer`)
+            .forEach(el => el.classList.toggle('is-overrun', task.estimatedTime > 0 && currentActualSeconds > task.estimatedTime * 60));
         // タスクプレイヤーの進行度も更新
         if (taskCallbacks.updateTaskPlayerProgress) {
             taskCallbacks.updateTaskPlayerProgress(
@@ -607,7 +610,10 @@ export function toggleTimerForDate(id, dateKey) {
                 (actualSeconds / (task.estimatedTime * 60)) * 100
             );
             progressBar.style.width = `${percentage}%`;
+            progressBar.classList.toggle('is-overrun', actualSeconds > task.estimatedTime * 60);
         }
+        document.querySelectorAll(`[data-task-id="${task.id}"] .running-timer`)
+            .forEach(el => el.classList.toggle('is-overrun', task.estimatedTime > 0 && actualSeconds > task.estimatedTime * 60));
 
         if (taskCallbacks.updateTaskPlayerProgress) {
             taskCallbacks.updateTaskPlayerProgress(

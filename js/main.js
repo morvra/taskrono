@@ -646,7 +646,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		// 今日のタスクがすべて完了
 		if (todayTasks.length > 0) {
-			return { state: 'all-complete' };
+			const completedTasks = todayTasks.filter(
+				task => getTaskStatus(task) === 'completed'
+			);
+			return {
+				state: 'all-complete',
+				summary: {
+					count: completedTasks.length,
+					actualSeconds: completedTasks.reduce(
+						(sum, task) => sum + calculateActualTime(task), 0
+					)
+				}
+			};
 		}
 
 		return { state: 'empty' };
@@ -856,7 +867,10 @@ document.addEventListener('DOMContentLoaded', () => {
 				if (progressBar && runningTask.estimatedTime > 0) {
 					const percentage = Math.min(100, (currentActualSeconds / (runningTask.estimatedTime * 60)) * 100);
 					progressBar.style.width = `${percentage}%`;
+					progressBar.classList.toggle('is-overrun', currentActualSeconds > runningTask.estimatedTime * 60);
 				}
+				document.querySelectorAll(`[data-task-id="${runningTask.id}"] .running-timer`)
+					.forEach(el => el.classList.toggle('is-overrun', runningTask.estimatedTime > 0 && currentActualSeconds > runningTask.estimatedTime * 60));
 				// タスクプレイヤーの進行度も更新
 				updateTaskPlayerProgress(
 					currentActualSeconds,
@@ -2535,7 +2549,10 @@ async function checkDayChange() {
           const progressBar = document.querySelector(`[data-task-id="${task.id}"] .running-progress-bg`);
           if (progressBar && task.estimatedTime > 0) {
               progressBar.style.width = `${Math.min(100, (currentActualSeconds / (task.estimatedTime * 60)) * 100)}%`;
+              progressBar.classList.toggle('is-overrun', currentActualSeconds > task.estimatedTime * 60);
           }
+          document.querySelectorAll(`[data-task-id="${task.id}"] .running-timer`)
+              .forEach(el => el.classList.toggle('is-overrun', task.estimatedTime > 0 && currentActualSeconds > task.estimatedTime * 60));
       }, 1000);
 
       saveAndRender({ scroll: true });

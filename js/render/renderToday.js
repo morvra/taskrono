@@ -295,7 +295,7 @@ export function renderTaskTable(tbody, tasksToRender, options = {}) {
                 ? Math.min(100, (calculateActualTime(task) / (task.estimatedTime * 60)) * 100)
                 : 0;
             const progressBar = document.createElement('div');
-            progressBar.className = 'running-progress-bg';
+            progressBar.className = 'running-progress-bg' + (task.estimatedTime > 0 && calculateActualTime(task) > task.estimatedTime * 60 ? ' is-overrun' : '');
             progressBar.style.width = `${progressWidth}%`;
             tr.firstElementChild.appendChild(progressBar);
         }
@@ -397,7 +397,8 @@ export function renderTaskCards(wrapper, tasksToRender) {
 
         let actualTimeContent = '';
         if (isRunning) {
-            actualTimeContent = `<span class="running-timer time-actual">${formatTime(calculateActualTime(task))}</span>`;
+            const isOverrun = task.estimatedTime > 0 && calculateActualTime(task) > task.estimatedTime * 60;
+            actualTimeContent = `<span class="running-timer time-actual${isOverrun ? ' is-overrun' : ''}">${formatTime(calculateActualTime(task))}</span>`;
         } else if (isCompleted) {
             actualTimeContent = `<span class="text-gray-600 ml-2">実績: ${formatTime(calculateActualTime(task))}</span>`;
         }
@@ -440,7 +441,7 @@ export function renderTaskCards(wrapper, tasksToRender) {
                     </div>
                 </div>
             </div>
-            ${isRunning ? `<div class="running-progress-bg" style="width: ${progressWidth}%"></div>` : ''}
+            ${isRunning ? `<div class="running-progress-bg${task.estimatedTime > 0 && calculateActualTime(task) > task.estimatedTime * 60 ? ' is-overrun' : ''}" style="width: ${progressWidth}%"></div>` : ''}
         `;
 
         const swipeBackground = document.createElement('div');
