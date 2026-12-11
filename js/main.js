@@ -1461,6 +1461,10 @@ async function checkDayChange() {
 
 		if (taskPlayer) {
 			taskPlayer.addEventListener('click', (event) => {
+				// タスク名内のリンクをタップした場合はリンクを開くだけにする
+				// （選択・スクロールは発火させない）
+				if (event.target.closest('a')) return;
+
 				const taskId = taskPlayer.dataset.taskId;
 				const dateKey = taskPlayer.dataset.dateKey;
 

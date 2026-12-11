@@ -6,6 +6,7 @@ import {
     calculateActualTime,
     escapeHtml,
     formatClockTime,
+    formatTaskName,
     formatTime,
     getPlainTaskName
 } from '../utils.js';
@@ -47,6 +48,14 @@ const ICONS = {
 function getTaskTitle(task) {
     const plainName = getPlainTaskName(task?.name || '').trim();
     return escapeHtml(plainName || '名称未設定のタスク');
+}
+
+// 一覧と同じく、タスク名内のリンク（Markdown形式・URL直書き）を
+// 実際に開けるリンクとして描画する
+function getTaskTitleHtml(task) {
+    const plainName = getPlainTaskName(task?.name || '').trim();
+    if (!plainName) return escapeHtml('名称未設定のタスク');
+    return formatTaskName(task.name.trim());
 }
 
 function getStartTimeLabel(task, isRunning) {
@@ -112,6 +121,7 @@ export function renderTaskPlayer(target = null) {
         ? Math.min(100, (actualSeconds / (estimateMinutes * 60)) * 100)
         : 0;
     const title = getTaskTitle(task);
+    const titleHtml = getTaskTitleHtml(task);
     const startLabel = getStartTimeLabel(task, isRunning);
     const estimateLabel = getEstimateLabel(task);
 
@@ -138,7 +148,7 @@ export function renderTaskPlayer(target = null) {
         </div>
 
         <div class="task-player-info">
-            <div class="task-player-title" title="${title}">${title}</div>
+            <div class="task-player-title" title="${title}">${titleHtml}</div>
             <div class="task-player-meta">
                 <span>${escapeHtml(startLabel)}</span>
                 <span aria-hidden="true">·</span>
