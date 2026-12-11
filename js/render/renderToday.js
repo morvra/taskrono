@@ -397,8 +397,7 @@ export function renderTaskCards(wrapper, tasksToRender) {
 
         let actualTimeContent = '';
         if (isRunning) {
-            const isOverrun = task.estimatedTime > 0 && calculateActualTime(task) > task.estimatedTime * 60;
-            actualTimeContent = `<span class="running-timer time-actual${isOverrun ? ' is-overrun' : ''}">${formatTime(calculateActualTime(task))}</span>`;
+            actualTimeContent = `<span class="running-timer time-actual">${formatTime(calculateActualTime(task))}</span>`;
         } else if (isCompleted) {
             actualTimeContent = `<span class="text-gray-600 ml-2">実績: ${formatTime(calculateActualTime(task))}</span>`;
         }

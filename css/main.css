@@ -649,9 +649,6 @@ div.repeat-task-row.focused { background-color: #fef9c3; }
 .running-progress-bg.is-overrun {
     background: linear-gradient(to right, #f59e0b, #fbbf24);
 }
-.running-timer.is-overrun {
-    color: #d97706;
-}
 
 /* ============================================================
    クイックアクション（長押しメニュー）

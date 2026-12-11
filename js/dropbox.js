@@ -250,6 +250,7 @@ export const dailyTaskListApp = {
         const syncIconSvgMobile = `<svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>`;
         const syncIconSvgPc = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>`;
         const checkIconSvg = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
+        const errorIconSvg = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.876c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>`;
 
         containers.forEach(container => {
             if (!container) return;
@@ -260,12 +261,18 @@ export const dailyTaskListApp = {
                 container.classList.add('animate-spin');
                 container.style.animation = "spin 1s linear infinite";
             } else if (status === 'success') {
+                this.syncErrorShown = false;
                 container.classList.remove('animate-spin');
                 container.style.animation = "";
                 container.innerHTML = checkIconSvg;
                 setTimeout(() => {
                     container.innerHTML = defaultSvg;
                 }, 2000);
+            } else if (status === 'error') {
+                // エラーアイコンは次の成功まで残す
+                container.classList.remove('animate-spin');
+                container.style.animation = "";
+                container.innerHTML = errorIconSvg;
             } else {
                 container.classList.remove('animate-spin');
                 container.style.animation = "";
@@ -1047,12 +1054,17 @@ loadStateFromDropbox: async function(showNotification = true) {
 
         } catch (error) {
             this.isSyncingFromDropbox = false;
-            this.updateSyncUi('idle');
             if (error.status === 409) {
+                this.updateSyncUi('idle');
                 this.driveStatusEl.textContent = 'データファイルが見つかりません。初回同期を開始します...';
                 await this.saveStateToDropbox();
             } else {
                 console.error('Error loading state from Dropbox:', error);
+                this.updateSyncUi('error');
+                if (!this.syncErrorShown) {
+                    this.syncErrorShown = true;
+                    this.callbacks.showToast('Dropboxからの読み込みに失敗しました。', 5000);
+                }
                 this.driveStatusEl.textContent = `読み込みエラー: ${error.error?.error_summary || error.message || error.name || 'Unknown error'}`;
                 const errorSummary = error.error?.error_summary || '';
                 if (error.status === 401 || errorSummary.includes('expired_access_token')) {
@@ -1121,9 +1133,18 @@ loadStateFromDropbox: async function(showNotification = true) {
 
             this.driveStatusEl.textContent = `Dropboxに保存しました (${new Date().toLocaleTimeString()})。`;
             this.lastSyncTime = Date.now();
+            if (this.syncErrorShown) {
+                this.syncErrorShown = false;
+                this.updateSyncUi('idle');
+            }
 
         } catch (error) {
             console.error('Error saving state to Dropbox:', error);
+            this.updateSyncUi('error');
+            if (!this.syncErrorShown) {
+                this.syncErrorShown = true;
+                this.callbacks.showToast('Dropboxへの保存に失敗しました。', 5000);
+            }
             this.driveStatusEl.textContent = `保存エラー: ${error.error?.error_summary || error.message || error.name || 'Unknown error'}`;
             if (error.status === 401) {
                 this.updateAuthUi(false);
