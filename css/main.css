@@ -713,6 +713,9 @@ div.repeat-task-row.focused { background-color: #fef9c3; }
 @media (max-width: 768px) {
     /* 下部UIを「プレイヤー → メニュー/FAB」の縦積みにする */
     #bottom-ui-container {
+        /* JSがtopで位置決めするのでbottomは効かせない。
+           topとbottomが両方効くと高さが引き伸ばされてしまう */
+        bottom: auto;
         height: auto;
         min-height: 72px;
         flex-direction: column;
@@ -966,7 +969,8 @@ div.repeat-task-row.focused { background-color: #fef9c3; }
         align-items: center;
         gap: 10px;
         width: 100%;
-        min-height: 80px;
+        /* 高さはプレイヤー本体のmin-heightに任せる（二重に持つと
+           全完了・空表示だけプレイヤーが高くなる） */
         padding: 0 16px;
         color: #6b7280;
         font-size: 14px;
@@ -989,6 +993,9 @@ div.repeat-task-row.focused { background-color: #fef9c3; }
 
     .task-player-empty.is-complete {
         color: #2563eb;
+        /* タスク名（.task-player-title）と同じ大きさ */
+        font-size: 17px;
+        font-weight: 600;
     }
 
     .task-player-progress.is-overrun {
@@ -1044,6 +1051,10 @@ div.repeat-task-row.focused { background-color: #fef9c3; }
     }
 
     .task-player-title {
+        font-size: 14px;
+    }
+
+    .task-player-empty.is-complete {
         font-size: 14px;
     }
 

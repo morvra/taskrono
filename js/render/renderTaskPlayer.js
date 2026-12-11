@@ -32,12 +32,6 @@ const ICONS = {
             <path d="M14 3v6h6M8 13h8M8 17h5" fill="none" stroke="currentColor"
                   stroke-width="1.8" stroke-linecap="round" />
         </svg>`,
-    done: `
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor"
-                  stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6" />
-        </svg>`,
     list: `
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"
@@ -79,11 +73,12 @@ function renderEmptyState(root, mode, summary = null) {
         : '';
     root.innerHTML = `
         <div class="task-player-empty ${isComplete ? 'is-complete' : 'is-empty'}">
+            ${isComplete ? '' : `
             <span class="task-player-empty-icon">
-                ${isComplete ? ICONS.done : ICONS.list}
-            </span>
+                ${ICONS.list}
+            </span>`}
             <span class="task-player-empty-text">
-                ${isComplete ? '今日のタスクはすべて完了' : '今日のタスクはありません'}
+                ${isComplete ? 'All done 🎉' : '今日のタスクはありません'}
                 ${subText ? `<span class="task-player-empty-sub">${escapeHtml(subText)}</span>` : ''}
             </span>
         </div>`;
