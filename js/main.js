@@ -2061,27 +2061,51 @@ async function checkDayChange() {
 			});
 		}
 
+		// ポインタが対象要素の上半分にあるか下半分にあるかで、
+		// その要素の上に挿入するか下に挿入するかを決める
+		function getDropPosition(e, target) {
+			const rect = target.getBoundingClientRect();
+			const pointerY = (typeof e.clientY === 'number') ? e.clientY : rect.top;
+			return (pointerY - rect.top) < rect.height / 2 ? 'above' : 'below';
+		}
+
+		function clearDropIndicators() {
+			document.querySelectorAll('.drag-over, .drag-over-top, .drag-over-bottom')
+				.forEach(item => item.classList.remove('drag-over', 'drag-over-top', 'drag-over-bottom'));
+		}
+
 		function handleDragOver(e) {
 			e.preventDefault();
 			const target = e.target.closest(selector + ', .empty-section-drop-target');
-			if (target) {
-				const targetIndex = target.dataset.index ? parseInt(target.dataset.index, 10) : -1;
-				if (targetIndex !== draggedIndex) {
-					document.querySelectorAll('.drag-over').forEach(item => item.classList.remove('drag-over'));
-					target.classList.add('drag-over');
-				}
+			if (!target) return;
+
+			if (target.classList.contains('empty-section-drop-target')) {
+				clearDropIndicators();
+				target.classList.add('drag-over');
+				return;
 			}
+
+			const targetIndex = target.dataset.index ? parseInt(target.dataset.index, 10) : -1;
+			if (targetIndex === draggedIndex) {
+				clearDropIndicators();
+				return;
+			}
+
+			const position = getDropPosition(e, target);
+			clearDropIndicators();
+			target.classList.add(position === 'above' ? 'drag-over-top' : 'drag-over-bottom');
 		}
 
 		function handleDragLeave(e) {
-			e.target.closest(selector + ', .empty-section-drop-target')?.classList.remove('drag-over');
+			e.target.closest(selector + ', .empty-section-drop-target')
+				?.classList.remove('drag-over', 'drag-over-top', 'drag-over-bottom');
 		}
 
 		function handleDrop(e) {
 			e.preventDefault();
 			const target = e.target.closest(selector + ', .empty-section-drop-target');
 			if (!target) return;
-			target.classList.remove('drag-over');
+			clearDropIndicators();
 
 			const fromIndex = draggedIndex;
 			if (fromIndex === null) return;
@@ -2117,7 +2141,11 @@ async function checkDayChange() {
 				if (targetSectionId && movedItem.sectionId !== targetSectionId) {
 					movedItem.sectionId = (targetSectionId === 'null') ? null : targetSectionId;
 				}
-				list.splice(toIndex, 0, movedItem);
+				// インジケータのライン位置（対象の上／下）に入れる。
+				// 移動元を取り除いた分だけ挿入位置がずれるので補正する
+				let insertIndex = toIndex + (getDropPosition(e, target) === 'below' ? 1 : 0);
+				if (fromIndex < insertIndex) insertIndex--;
+				list.splice(insertIndex, 0, movedItem);
 			}
 
 			if (type === 'daily') {
@@ -2193,7 +2221,7 @@ async function checkDayChange() {
 				el.classList.remove('dragging');
 				draggedIndex = null;
 				removeDraggingClass();
-				document.querySelectorAll('.drag-over').forEach(item => item.classList.remove('drag-over'));
+				clearDropIndicators();
 
 				// リスナーのフラグをリセット
 				document.querySelectorAll('.empty-section-drop-target').forEach(target => {
