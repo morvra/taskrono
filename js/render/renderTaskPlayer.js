@@ -168,12 +168,14 @@ export function renderTaskPlayer(target = null) {
         </div>
 
         <div class="task-player-info">
-            <div class="task-player-title" title="${title}">${titleHtml}</div>
+            <div class="task-player-title-row">
+                <div class="task-player-title" title="${title}">${titleHtml}</div>
+                <span class="task-player-overrun" data-task-player-overrun ${overrunLabel ? '' : 'hidden'}>${escapeHtml(overrunLabel)}</span>
+            </div>
             <div class="task-player-meta">
                 <span>${escapeHtml(startLabel)}</span>
                 <span aria-hidden="true">·</span>
                 <span>${escapeHtml(estimateLabel)}</span>
-                <span class="task-player-overrun" data-task-player-overrun ${overrunLabel ? '' : 'hidden'}>${escapeHtml(overrunLabel)}</span>
             </div>
         </div>
 

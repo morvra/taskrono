@@ -911,7 +911,17 @@ div.repeat-task-row.focused { background-color: #fef9c3; }
         gap: 3px;
     }
 
+    /* タイトル行：タスク名（省略可）＋右端に超過表記（切れない） */
+    .task-player-title-row {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        min-width: 0;
+    }
+
     .task-player-title {
+        flex: 1 1 auto;
+        min-width: 0;
         overflow: hidden;
         color: #1f2937;
         font-size: 17px;
@@ -1006,8 +1016,11 @@ div.repeat-task-row.focused { background-color: #fef9c3; }
     }
 
     .task-player-overrun {
+        flex: 0 0 auto;
         color: #d97706;
+        font-size: 13px;
         font-weight: 700;
+        white-space: nowrap;
     }
 
     .task-player-empty-sub {
@@ -1056,6 +1069,10 @@ div.repeat-task-row.focused { background-color: #fef9c3; }
 
     .task-player-empty.is-complete {
         font-size: 14px;
+    }
+
+    .task-player-overrun {
+        font-size: 12px;
     }
 
     .task-player-meta {
