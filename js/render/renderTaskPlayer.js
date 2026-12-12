@@ -92,14 +92,15 @@ function renderEmptyState(root, mode, summary = null) {
         </div>`;
 }
 
-// 見積超過の表示文。超過していない場合は空文字
+// 見積超過の表示文。超過していない場合は空文字。
+// スマホのメタ行に収まるよう「+3分」の短い形にする
 function getOverrunLabel(actualSeconds, estimatedMinutes) {
     const estimate = Math.max(0, Number(estimatedMinutes) || 0);
     const overSeconds = Math.floor(actualSeconds - estimate * 60);
     if (estimate <= 0 || overSeconds <= 0) return '';
     return overSeconds < 60
-        ? `+${overSeconds}秒超過`
-        : `+${Math.floor(overSeconds / 60)}分超過`;
+        ? `+${overSeconds}秒`
+        : `+${Math.floor(overSeconds / 60)}分`;
 }
 
 /**
