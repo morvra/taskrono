@@ -401,6 +401,42 @@ export const dailyTaskListApp = {
                     break;
                 }
 
+                case 'start_task': {
+                    // ダッシュボード等からタスクID指定で開始する。
+                    // 対象が未開始のときだけ有効。実行中タスクがあれば
+                    // その時刻で完了させてから開始する（start_nextと同じ規則）。
+                    const target = todayTasks.find(t => t.id === cmd.taskId && !t.isDeleted);
+                    if (target && !target.startTime && !target.endTime) {
+                        const runningTask = todayTasks.find(t => t.startTime && !t.endTime && !t.isDeleted);
+                        if (runningTask) {
+                            runningTask.endTime = timestamp;
+                            runningTask.actualTime = Math.round(
+                                Math.max(0, new Date(timestamp) - new Date(runningTask.startTime)) / 1000
+                            );
+                            runningTask.updatedAt = new Date().toISOString();
+                        }
+                        const section = getCurrentSection(new Date(timestamp));
+                        target.startTime = timestamp;
+                        target.sectionId = section ? section.id : null;
+                        target.updatedAt = new Date().toISOString();
+                    }
+                    break;
+                }
+
+                case 'complete_task': {
+                    // ダッシュボード等からタスクID指定で完了する。
+                    // 対象が実行中のときだけ有効。
+                    const target = todayTasks.find(t => t.id === cmd.taskId && !t.isDeleted);
+                    if (target && target.startTime && !target.endTime) {
+                        target.endTime = timestamp;
+                        target.actualTime = Math.round(
+                            Math.max(0, new Date(timestamp) - new Date(target.startTime)) / 1000
+                        );
+                        target.updatedAt = new Date().toISOString();
+                    }
+                    break;
+                }
+
                 case 'add_and_start': {
                     const runningTask = todayTasks.find(t => t.startTime && !t.endTime && !t.isDeleted);
                     if (runningTask) {
