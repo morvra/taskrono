@@ -353,7 +353,11 @@ export const dailyTaskListApp = {
             switch (cmd.type) {
 
                 case 'memo': {
-                    const runningTask = todayTasks.find(t => t.startTime && !t.endTime && !t.isDeleted);
+                    // taskId指定があればそのタスクへ（未反映の追加タスクへのメモ等）。
+                    // なければ従来通り実行中タスクへ。
+                    const runningTask = cmd.taskId
+                        ? todayTasks.find(t => t.id === cmd.taskId && !t.isDeleted)
+                        : todayTasks.find(t => t.startTime && !t.endTime && !t.isDeleted);
                     if (runningTask) {
                         runningTask.memo = runningTask.memo
                             ? `${runningTask.memo}\n${cmd.text}`
@@ -438,6 +442,12 @@ export const dailyTaskListApp = {
                 }
 
                 case 'add_and_start': {
+                    // 送信側がtaskIdを指定した場合はそのIDで登録する
+                    // （ダッシュボードの未反映表示から完了/メモを宛てられるように）。
+                    // 同じIDが既にあれば二重処理として何もしない。
+                    if (cmd.taskId && todayTasks.some(t => t.id === cmd.taskId && !t.isDeleted)) {
+                        break;
+                    }
                     const runningTask = todayTasks.find(t => t.startTime && !t.endTime && !t.isDeleted);
                     if (runningTask) {
                         runningTask.endTime = timestamp;
@@ -452,7 +462,7 @@ export const dailyTaskListApp = {
                     const targetSectionNullId = targetSectionId || 'null';
 
                     const newTask = {
-                        id: 't' + Date.now() + Math.random(),
+                        id: cmd.taskId || 't' + Date.now() + Math.random(),
                         name: cmd.name,
                         estimatedTime: cmd.estimatedTime || 20,
                         projectId: null,
