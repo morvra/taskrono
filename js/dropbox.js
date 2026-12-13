@@ -373,6 +373,16 @@ export const dailyTaskListApp = {
                     break;
                 }
 
+                case 'set_memo': {
+                    // taskId指定でメモを丸ごと置き換える（ダッシュボードのメモ編集用）。
+                    const target = todayTasks.find(t => t.id === cmd.taskId && !t.isDeleted);
+                    if (target) {
+                        target.memo = cmd.text || '';
+                        target.updatedAt = new Date().toISOString();
+                    }
+                    break;
+                }
+
                 case 'complete_current': {
                     const runningTask = todayTasks.find(t => t.startTime && !t.endTime && !t.isDeleted);
                     if (runningTask) {
