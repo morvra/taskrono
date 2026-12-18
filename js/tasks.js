@@ -556,8 +556,9 @@ export function toggleTimerForDate(id, dateKey) {
             if (runningTask) {
                 runningTask.actualTime = calculateActualTime(runningTask);
                 runningTask.endTime = nowIso;
-                runningTask.status = 'completed';
                 runningTask.updatedAt = nowIso;
+                // 一覧からの開始と同様、完了位置への再配置まで行う
+                taskCallbacks.updateTaskStatus(runningTask);
                 break;
             }
         }
@@ -567,13 +568,18 @@ export function toggleTimerForDate(id, dateKey) {
     // 対象タスクを開始する
     task.startTime = task.startTime || nowIso;
     task.endTime = null;
-    task.status = 'running';
     task.updatedAt = nowIso;
 
     const currentSection = getCurrentSection();
     if (currentSection) {
         task.sectionId = currentSection.id;
     }
+
+    // 状態遷移と再配置（現在セクションの完了済みの下へ移動）は
+    // 一覧からの開始と同じ経路に任せる。statusを直接書き換えると
+    // 再配置が走らず、前のセクションでの並び位置のまま
+    // 現在セクションの一番上に表示されてしまう
+    taskCallbacks.updateTaskStatus(task);
 
     state.activeTaskId = id;
 
