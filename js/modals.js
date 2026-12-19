@@ -1,13 +1,12 @@
 // js/modals.js
 import { state } from './state.js';
-import { escapeHtml, calculateActualTime, getFormattedDate } from './utils.js';
+import { escapeHtml, calculateActualTime } from './utils.js';
 import { addTask } from './tasks.js';
 import { getRepeatTextShort } from './render/renderRepeat.js';
 
 export const modalCallbacks = {
     getTasksForViewDate: null,
     saveAndRender: null,
-    saveState: null,
     updateProjectDropdowns: null,
     updateSectionDropdowns: null,
     updateTaskStatus: null,
@@ -699,7 +698,7 @@ export function saveRepeatEdit() {
 
 // --- Subtask helpers ---
 
-export function renderSubtasksInModal(type, taskId) {
+function renderSubtasksInModal(type, taskId) {
     const isRepeat = type === 'repeat';
     const container = document.getElementById(isRepeat ? 'edit-repeat-subtasks' : 'edit-task-subtasks');
     const task = isRepeat
@@ -762,7 +761,7 @@ export function renderSubtasksInModal(type, taskId) {
     }
 }
 
-export function addSubtaskToModal(type, name) {
+function addSubtaskToModal(type, name) {
     const isRepeat = type === 'repeat';
     const container = document.getElementById(isRepeat ? 'edit-repeat-subtasks' : 'edit-task-subtasks');
 
@@ -788,7 +787,7 @@ export function addSubtaskToModal(type, name) {
     item.querySelector('input[type="text"]').focus();
 }
 
-export function getSubtasksFromModal(type) {
+function getSubtasksFromModal(type) {
     const isRepeat = type === 'repeat';
     const container = document.getElementById(isRepeat ? 'edit-repeat-subtasks' : 'edit-task-subtasks');
     const subtasks = [];

@@ -167,7 +167,7 @@ export function renderTodayTasks(options = {}) {
     }
 }
 
-export function renderTaskTable(tbody, tasksToRender, options = {}) {
+function renderTaskTable(tbody, tasksToRender, options = {}) {
     if (tasksToRender.length === 0) {
         const parentHeader = tbody.lastElementChild;
         if (parentHeader && parentHeader.dataset.sectionId) {
@@ -340,7 +340,7 @@ export function renderTaskTable(tbody, tasksToRender, options = {}) {
     });
 }
 
-export function renderTaskCards(wrapper, tasksToRender) {
+function renderTaskCards(wrapper, tasksToRender) {
     tasksToRender.forEach(task => {
         const allTasks = renderTodayCallbacks.getTasksForViewDate();
         const index = allTasks.findIndex(t => t.id === task.id);
@@ -511,7 +511,7 @@ export function renderTaskCards(wrapper, tasksToRender) {
     });
 }
 
-export function attachTaskEventListeners() {
+function attachTaskEventListeners() {
     document.querySelectorAll('.task-row, .task-card').forEach(el => {
         el.addEventListener('click', (e) => {
             if (e.target.closest('button, a, .memo-icon-clickable, .subtask-toggle-icon, .subtask-checkbox')) return;

@@ -4,7 +4,6 @@ import { escapeHtml } from '../utils.js';
 import { editProject, deleteProject, archiveProject, unarchiveProject } from '../projects.js';
 
 export const renderProjectsCallbacks = {
-    isMobile: null,
     setupDragAndDrop: null,
 };
 

@@ -1,16 +1,16 @@
 // js/main.js
 
-import { escapeHtml, formatTime, formatClockTime, calculateActualTime, getPlainTaskName, formatTaskName, getFormattedDate } from './utils.js';
+import { escapeHtml, formatTime, formatClockTime, calculateActualTime, getFormattedDate } from './utils.js';
 import { state, loadStateFromStorage, saveStateToStorage } from './state.js';
 import { dailyTaskListApp, parseInboxContent, serializeInboxTasks } from './dropbox.js';
 import { taskCallbacks, addTask, deleteTask, postponeTask, moveTaskToToday, toggleTimer, stopActiveTimer, interruptTask, toggleTimerForDate, interruptTaskForDate} from './tasks.js';
-import { projectCallbacks, addProject, editProject, deleteProject, archiveProject, unarchiveProject } from './projects.js';
-import { sectionCallbacks, addSection, editSection, deleteSection, getSectionById, getSectionDisplayInfo, getCurrentSection, updateSectionDropdowns, renderSections } from './sections.js';
+import { projectCallbacks, addProject } from './projects.js';
+import { sectionCallbacks, addSection, getCurrentSection, updateSectionDropdowns, renderSections } from './sections.js';
 import { renderProjectsCallbacks, renderProjects } from './render/renderProjects.js';
-import { renderTodayCallbacks, renderTodayTasks, renderTaskTable, renderTaskCards, attachTaskEventListeners } from './render/renderToday.js';
-import { repeatCallbacks, addRepeatTask, deleteRepeatTask, generateSingleRepeatTask, generateTasksFromRepeatAuto, generateTasksFromRepeatManual, generateTomorrowRepeats } from './repeat.js';
-import { renderRepeatCallbacks, renderRepeatTasks, renderRepeatTaskTable, renderRepeatTaskCards } from './render/renderRepeat.js';
-import { modalCallbacks, openModal, closeModal, openAddTaskModal, openTaskEditModal, saveTaskEdit, createRepeatFromTask, openMemoEditModal, saveMemoEdit, openRepeatEditModal, saveRepeatEdit, renderSubtasksInModal, addSubtaskToModal, getSubtasksFromModal, addMonthlyDayChip, addYearlyDateChip, getMonthlyDaysFromChips, getYearlyDatesFromChips } from './modals.js';
+import { renderTodayCallbacks, renderTodayTasks } from './render/renderToday.js';
+import { repeatCallbacks, addRepeatTask, deleteRepeatTask, generateSingleRepeatTask, generateTasksFromRepeatManual, generateTomorrowRepeats } from './repeat.js';
+import { renderRepeatCallbacks, renderRepeatTasks } from './render/renderRepeat.js';
+import { modalCallbacks, openModal, closeModal, openAddTaskModal, openTaskEditModal, saveTaskEdit, createRepeatFromTask, openMemoEditModal, saveMemoEdit, openRepeatEditModal, saveRepeatEdit, addMonthlyDayChip, addYearlyDateChip, getMonthlyDaysFromChips, getYearlyDatesFromChips } from './modals.js';
 import { keyboardCallbacks, handleKeyboardShortcuts } from './keyboard.js';
 import { renderTaskPlayer,updateTaskPlayerProgress } from './render/renderTaskPlayer.js';
 
@@ -397,7 +397,6 @@ document.addEventListener('DOMContentLoaded', () => {
       taskCallbacks.updateTaskStatus = updateTaskStatus;
       sectionCallbacks.saveAndRender = saveAndRender;
       projectCallbacks.saveAndRender = saveAndRender;
-      renderProjectsCallbacks.isMobile = isMobile;
       renderProjectsCallbacks.setupDragAndDrop = setupDragAndDrop;
       renderTodayCallbacks.getTasksForViewDate = getTasksForViewDate;
       renderTodayCallbacks.isMobile = isMobile;
@@ -427,7 +426,6 @@ document.addEventListener('DOMContentLoaded', () => {
       renderRepeatCallbacks.deleteRepeatTask = deleteRepeatTask;
       modalCallbacks.getTasksForViewDate = getTasksForViewDate;
       modalCallbacks.saveAndRender = saveAndRender;
-      modalCallbacks.saveState = saveState;
       modalCallbacks.updateProjectDropdowns = updateProjectDropdowns;
       modalCallbacks.updateSectionDropdowns = updateSectionDropdowns;
       modalCallbacks.updateTaskStatus = updateTaskStatus;
@@ -1597,8 +1595,6 @@ async function checkDayChange() {
 			document.querySelectorAll('.quick-action-item').forEach(el => el.classList.remove('hovered'));
 			if (target && target.classList.contains('quick-action-item')) {
 				target.classList.add('hovered');
-				// 軽いフィードバック（任意）
-				// if (navigator.vibrate) navigator.vibrate(5); 
 			}
 		}, { passive: false });
 

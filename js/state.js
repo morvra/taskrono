@@ -10,7 +10,6 @@ export const state = {
     loggedDates: [],
     viewDate: null,
     lastDate: null,
-    settings: { dayChangeHour: 4 },
     activeTimerId: null,
     activeTaskId: null,
     focusedTaskId: null,
@@ -104,19 +103,17 @@ export function saveStateToStorage() {
     // 失敗した場合は戻り値で返すので、呼び出し側が画面に表示できる。
     const errors = [];
     Object.keys(state).forEach(k => {
-        if (k !== 'settings' && k !== 'archiveView' && k !== 'selectedArchiveProject') {
-            try {
-                if (k === 'openTaskIds') {
-                    localStorage.setItem(`dtl_${k}`, JSON.stringify(Array.from(state[k])));
-                } else if (k === 'dailyTasks') {
-                    localStorage.setItem(`dtl_${k}`, JSON.stringify(pruneDailyTasksForStorage(state[k])));
-                } else {
-                    localStorage.setItem(`dtl_${k}`, JSON.stringify(state[k]));
-                }
-            } catch (error) {
-                console.error(`Taskrono: ローカル保存に失敗しました (dtl_${k})`, error);
-                errors.push({ key: k, error });
+        try {
+            if (k === 'openTaskIds') {
+                localStorage.setItem(`dtl_${k}`, JSON.stringify(Array.from(state[k])));
+            } else if (k === 'dailyTasks') {
+                localStorage.setItem(`dtl_${k}`, JSON.stringify(pruneDailyTasksForStorage(state[k])));
+            } else {
+                localStorage.setItem(`dtl_${k}`, JSON.stringify(state[k]));
             }
+        } catch (error) {
+            console.error(`Taskrono: ローカル保存に失敗しました (dtl_${k})`, error);
+            errors.push({ key: k, error });
         }
     });
     try {

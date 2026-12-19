@@ -181,29 +181,6 @@ div.repeat-task-row.focused { background-color: #fef9c3; }
 }
 
 /* ============================================================
-   汎用ボタン・インプット
-   ============================================================ */
-
-.small-btn {
-    min-height: 44px;
-    min-width: 44px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 6px 8px;
-    border-radius: 6px;
-    font-size: 0.9rem;
-}
-.inline-input,
-.inline-select {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 6px 8px;
-    border-radius: 6px;
-    border: 1px solid #d1d5db;
-}
-
-/* ============================================================
    モーダル
    ============================================================ */
 
@@ -332,34 +309,6 @@ tr.drag-over-bottom td { box-shadow: inset 0 -3px 0 #2563eb; }
         margin-left: 0.75rem !important;
         margin-right: 0.75rem !important;
         border-width: 2px !important;
-    }
-}
-
-/* ============================================================
-   アーカイブ
-   ============================================================ */
-
-.archive-tabs { border-bottom: 1px solid #e5e7eb; }
-.archive-tab { padding: 8px 16px; cursor: pointer; border-bottom: 2px solid transparent; }
-.archive-tab.active { border-bottom-color: #3b82f6; color: #3b82f6; }
-.time-input { width: 80px; text-align: center; border: 1px solid #d1d5db; border-radius: 4px; padding: 2px 4px; }
-.archive-search-box { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
-.archive-search-input { flex: 1; padding: 8px 10px; max-width: 50%; border-radius: 6px; border: 1px solid #d1d5db; background: white; }
-.archive-search-btn { padding: 8px 12px; border-radius: 6px; background: #3b82f6; color: white; border: none; cursor: pointer; }
-.archive-clear-btn { padding: 8px 10px; border-radius: 6px; background: #e5e7eb; color: #374151; border: none; cursor: pointer; }
-.search-result-meta { font-size: 0.85rem; color: #6b7280; }
-
-@media (max-width: 768px) {
-    .archive-table-wrapper {
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-    }
-    .archive-table-wrapper > table { min-width: 640px; }
-    .archive-table-wrapper td,
-    .archive-table-wrapper th { white-space: nowrap; }
-    .archive-table-wrapper .task-memo-cell {
-        white-space: normal;
-        min-width: 250px;
     }
 }
 

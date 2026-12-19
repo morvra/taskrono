@@ -193,7 +193,7 @@ export function renderRepeatTasks() {
     });
 }
 
-export function renderRepeatTaskTable(list, tasksToRender) {
+function renderRepeatTaskTable(list, tasksToRender) {
     if (tasksToRender.length === 0) {
         const parentHeader = list.lastElementChild;
         if (parentHeader && parentHeader.dataset.sectionId) {
@@ -254,7 +254,7 @@ export function renderRepeatTaskTable(list, tasksToRender) {
     });
 }
 
-export function renderRepeatTaskCards(wrapper, tasksToRender) {
+function renderRepeatTaskCards(wrapper, tasksToRender) {
     tasksToRender.forEach(rt => {
         const idx = state.repeatTasks.findIndex(t => t.id === rt.id);
         const project = state.projects.find(p => p.id === rt.projectId) || { name: 'N/A', color: '#cccccc' };

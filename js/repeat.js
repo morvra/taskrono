@@ -141,7 +141,7 @@ export function generateSingleRepeatTask(repeatTaskId) {
     return rt;
 }
 
-export function generateTasksFromRepeatAuto(dateStr, isManualForce = false) {
+function generateTasksFromRepeatAuto(dateStr, isManualForce = false) {
     const today = new Date(dateStr);
     today.setMinutes(today.getMinutes() + today.getTimezoneOffset());
 

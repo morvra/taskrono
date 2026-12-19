@@ -22,7 +22,7 @@ export function addSection() {
     sectionCallbacks.saveAndRender();
 }
 
-export function editSection(id) {
+function editSection(id) {
     const section = state.sections.find(s => s.id === id);
     if (!section) return;
 
@@ -38,7 +38,7 @@ export function editSection(id) {
     sectionCallbacks.saveAndRender();
 }
 
-export function deleteSection(id) {
+function deleteSection(id) {
     const section = state.sections.find(s => s.id === id);
     if (!section) return;
     if (!confirm(`セクション「${section.name}」を削除しますか？\nこのセクションに属するタスクは「セクション無し」に移動します。`)) return;
@@ -52,10 +52,6 @@ export function deleteSection(id) {
 
     state.sections = state.sections.filter(s => s.id !== id);
     sectionCallbacks.saveAndRender();
-}
-
-export function getSectionById(id) {
-    return state.sections.find(s => s.id === id);
 }
 
 export function getSectionDisplayInfo(sectionId) {
