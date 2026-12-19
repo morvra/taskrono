@@ -1,4 +1,4 @@
-const CACHE_NAME = 'taskrono-v2.27';
+const CACHE_NAME = 'taskrono-v2.28';
 
 const STATIC_ASSETS = [
     './',
@@ -6,6 +6,7 @@ const STATIC_ASSETS = [
     './manifest.json',
     './taskrono.ico',
     './taskronoicon.png',
+    './icon-192.png',
     './css/main.css',
     'https://cdn.tailwindcss.com',
     'https://unpkg.com/dropbox/dist/Dropbox-sdk.min.js',
