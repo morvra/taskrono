@@ -1131,11 +1131,11 @@ loadStateFromDropbox: async function(showNotification = true) {
             await this.callbacks.checkDayChange();
             this.callbacks.restoreRunningTaskState();
 
-            this.driveStatusEl.textContent = `Dropboxからデータを読み込みました (${new Date().toLocaleTimeString()})。`;
+            this.driveStatusEl.textContent = `Dropboxと同期しました (${new Date().toLocaleTimeString()})。`;
             this.updateSyncUi('success');
             this.lastSyncTime = Date.now();
             if (showNotification) {
-                this.callbacks.showToast('Dropboxからデータを読み込みました。');
+                this.callbacks.showToast('Dropboxと同期しました。');
             }
 
         } catch (error) {
