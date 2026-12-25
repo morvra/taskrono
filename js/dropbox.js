@@ -1131,11 +1131,29 @@ loadStateFromDropbox: async function(showNotification = true) {
             await this.callbacks.checkDayChange();
             this.callbacks.restoreRunningTaskState();
 
-            this.driveStatusEl.textContent = `Dropboxと同期しました (${new Date().toLocaleTimeString()})。`;
-            this.updateSyncUi('success');
-            this.lastSyncTime = Date.now();
             if (showNotification) {
-                this.callbacks.showToast('Dropboxと同期しました。');
+                // 統合結果の保存まで終わってから知らせる。
+                // saveState() が予約した保存は取り消して、ここで直接保存する
+                if (this.saveTimeout) {
+                    clearTimeout(this.saveTimeout);
+                    this.saveTimeout = null;
+                }
+                let waitedMs = 0;
+                while (this.isSaving && waitedMs < 10000) {
+                    await new Promise(resolve => setTimeout(resolve, 200));
+                    waitedMs += 200;
+                }
+                const saved = await this.saveStateToDropbox();
+                if (saved) {
+                    this.driveStatusEl.textContent = `Dropboxと同期しました (${new Date().toLocaleTimeString()})。`;
+                    this.updateSyncUi('success');
+                    this.lastSyncTime = Date.now();
+                    this.callbacks.showToast('Dropboxと同期しました。');
+                }
+            } else {
+                this.driveStatusEl.textContent = `Dropboxと同期しました (${new Date().toLocaleTimeString()})。`;
+                this.updateSyncUi('success');
+                this.lastSyncTime = Date.now();
             }
 
         } catch (error) {
@@ -1161,16 +1179,17 @@ loadStateFromDropbox: async function(showNotification = true) {
         }
     },
 
+    // 保存できたら true、スキップ・失敗なら false を返す
     saveStateToDropbox: async function() {
         const accessToken = localStorage.getItem('dropbox_access_token');
         if (!this.dbx || !accessToken) {
             console.log('Dropbox not authenticated, skipping cloud save');
-            return;
+            return false;
         }
 
         if (this.isSaving) {
             console.log('Taskrono: saveStateToDropbox skipped (already saving).');
-            return;
+            return false;
         }
         this.isSaving = true;
 
@@ -1223,6 +1242,7 @@ loadStateFromDropbox: async function(showNotification = true) {
                 this.syncErrorShown = false;
                 this.updateSyncUi('idle');
             }
+            return true;
 
         } catch (error) {
             console.error('Error saving state to Dropbox:', error);
@@ -1240,5 +1260,6 @@ loadStateFromDropbox: async function(showNotification = true) {
         } finally {
             this.isSaving = false;
         }
+        return false;
     }
 };
