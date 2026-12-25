@@ -6,6 +6,28 @@ import { getCurrentSection } from './sections.js';
 // 日本語曜日
 const WEEKDAYS_JA = ['日', '月', '火', '水', '木', '金', '土'];
 
+// 読み込みで画面に影響する状態が変わったかを比べるための安定文字列化。
+// キーの順序差で「変わった」と誤判定しないよう、キーをソートして直列化する
+function stableStringify(value) {
+    if (value === null || typeof value !== 'object') return JSON.stringify(value);
+    if (Array.isArray(value)) return '[' + value.map(stableStringify).join(',') + ']';
+    const keys = Object.keys(value).sort();
+    return '{' + keys.map(k => JSON.stringify(k) + ':' + stableStringify(value[k])).join(',') + '}';
+}
+
+function snapshotRenderState() {
+    return stableStringify({
+        dailyTasks: state.dailyTasks,
+        archivedTasks: state.archivedTasks,
+        projects: state.projects,
+        repeatTasks: state.repeatTasks,
+        sections: state.sections,
+        viewDate: state.viewDate,
+        focusedTaskId: state.focusedTaskId,
+        activeTaskId: state.activeTaskId,
+    });
+}
+
 // 秒数を "Xm" 形式に変換
 function secondsToMinStr(seconds) {
     const m = Math.round(seconds / 60);
@@ -880,6 +902,9 @@ loadStateFromDropbox: async function(showNotification = true) {
             const fileContent = await mainDataResponse.result.fileBlob.text();
             const importedData = JSON.parse(fileContent);
 
+            // 統合前の表示状態。統合後に変わっていなければ描き直しを省略する
+            const renderStateBefore = snapshotRenderState();
+
             if (importedData.sections && Array.isArray(importedData.sections)) {
                 state.sections = importedData.sections;
                 state.sections.sort((a, b) => a.startTime.localeCompare(b.startTime));
@@ -1097,7 +1122,12 @@ loadStateFromDropbox: async function(showNotification = true) {
             Object.values(state.dailyTasks).flat().forEach(task => this.callbacks.updateTaskStatus(task));
             this.isSyncingFromDropbox = false;
             this.callbacks.saveState();
-            this.callbacks.render({ scroll: true });
+            // 読み込みで画面に影響する状態が変わっていなければ描き直さない。
+            // 起動直後のタップと描き直しが重なると、タップ対象の要素が
+            // 差し替わってクリックが消えるため
+            if (snapshotRenderState() !== renderStateBefore) {
+                this.callbacks.render({ scroll: true });
+            }
             await this.callbacks.checkDayChange();
             this.callbacks.restoreRunningTaskState();
 
